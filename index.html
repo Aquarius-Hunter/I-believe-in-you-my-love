@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AKTU Exam Prep 2025-26 | Interactive Study Planner</title>
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📚</text></svg>">
+    <style>
+        .planner-navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            max-width: 800px;
+            margin-inline: auto;
+        }
+
+        .nav-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 0.8rem 1.5rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 255, 255, 0.2);
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        #planner-date-display {
+            color: white;
+            font-size: 1.2rem;
+            margin: 0;
+        }
+    </style>
+    <meta name="description"
+        content="Interactive 30-day exam preparation with task tracking, dual countdowns, and complete syllabus coverage">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+    <div class="background-gradient"></div>
+
+    <!-- Navigation injected by shared.js -->
+
+    <!-- HERO SECTION WITH DUAL COUNTDOWNS -->
+    <section id="hero" class="hero-section">
+        <div class="hero-content">
+            <h1 class="animate-up">Theory Exams <span class="highlight">Focus Mode</span></h1>
+            <p class="animate-up delay-1">Comprehensive Interactive Study Plan | AI&ML BTech 2025-26</p>
+            <p class="dedication animate-up delay-2">Made with ❤️ for someone who's brilliant, brave, and unstoppable
+            </p>
+            <p class="dedication-sub animate-up delay-3">Yes That's You Bacha👸💃💋<br>
+                Just another victory waiting! 💪</p>
+
+            <!-- DUAL COUNTDOWN CONTAINERS -->
+            <div class="dual-countdowns animate-up delay-2">
+                <!-- Theory Exams Countdown (Primary) -->
+                <div class="countdown-container glass-card primary-countdown">
+                    <h2><i class="fa-solid fa-graduation-cap"></i> Next Theory Exam</h2>
+                    <h3 id="next-exam-name">Physics Exam</h3>
+                    <div class="timer">
+                        <div class="time-box">
+                            <span id="exam-days">00</span>
+                            <small>Days</small>
+                        </div>
+                        <div class="time-box">
+                            <span id="exam-hours">00</span>
+                            <small>Hours</small>
+                        </div>
+                        <div class="time-box">
+                            <span id="exam-minutes">00</span>
+                            <small>Mins</small>
+                        </div>
+                        <div class="time-box">
+                            <span id="exam-seconds">00</span>
+                            <small>Secs</small>
+                        </div>
+                    </div>
+                    <p id="next-exam-date" class="date-display">Dec 24, 2025, 2:00 PM</p>
+                </div>
+
+                <!-- Practicals Countdown (Secondary - Auto-removes after Dec 20) -->
+                <div class="countdown-container glass-card secondary-countdown" id="practicals-countdown">
+                    <h2><i class="fa-solid fa-flask"></i> Practicals</h2>
+                    <h3>Lab Exams Start</h3>
+                    <div class="timer">
+                        <div class="time-box">
+                            <span id="prac-days">00</span>
+                            <small>Days</small>
+                        </div>
+                        <div class="time-box">
+                            <span id="prac-hours">00</span>
+                            <small>Hours</small>
+                        </div>
+                        <div class="time-box">
+                            <span id="prac-minutes">00</span>
+                            <small>Mins</small>
+                        </div>
+                        <div class="time-box">
+                            <span id="prac-seconds">00</span>
+                            <small>Secs</small>
+                        </div>
+                    </div>
+                    <p class="date-display">Dec 16-20, 2025</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- TODAY'S INTERACTIVE PLANNER -->
+    <section id="today" class="section-padding bg-dark">
+        <h2 class="section-title">Today's <span class="highlight">Study Plan</span></h2>
+        <p class="section-desc">Check off tasks as you complete them - your progress is saved automatically!</p>
+
+        <div class="planner-navigation">
+            <button id="prev-day" class="nav-btn glass-card" onclick="changeDay(-1)">
+                <i class="fa-solid fa-chevron-left"></i> Prev
+            </button>
+            <h3 id="planner-date-display">Today</h3>
+            <button id="next-day" class="nav-btn glass-card" onclick="changeDay(1)">
+                Next <i class="fa-solid fa-chevron-right"></i>
+            </button>
+        </div>
+
+        <div id="todays-plan" class="todays-planner glass-card">
+            <!-- Dynamically populated by JavaScript -->
+            <div class="loading">Loading plan...</div>
+        </div>
+    </section>
+
+    <!-- EXAM SCHEDULE -->
+    <section id="schedule" class="section-padding">
+        <h2 class="section-title">Exam <span class="highlight">Schedule</span></h2>
+
+        <!-- Theory Exams (Primary Focus) -->
+        <h3 class="theory-header"><i class="fa-solid fa-book-open"></i> Theory Exams (Dec 24 - Jan 3, 2026)</h3>
+        <div class="timeline">
+            <div class="timeline-item glass-card">
+                <div class="date-badge physics">Dec 24</div>
+                <div class="content">
+                    <h3><i class="fa-solid fa-atom"></i> Engineering Physics (BAS101)</h3>
+                    <p><strong>High Weightage:</strong> Quantum Mechanics (20%), EM Waves, Optics</p>
+                    <span class="exam-time">Afternoon: 2:00-5:00 PM</span>
+                </div>
+            </div>
+            <div class="timeline-item glass-card">
+                <div class="date-badge electrical">Dec 27</div>
+                <div class="content">
+                    <h3><i class="fa-solid fa-bolt"></i> Electrical Engineering (BEE101)</h3>
+                    <p><strong>Focus:</strong> Network Theorems, AC Circuits, Power Factor, Machines</p>
+                    <span class="exam-time">Afternoon: 2:00-5:00 PM</span>
+                </div>
+            </div>
+            <div class="timeline-item glass-card">
+                <div class="date-badge maths">Dec 30</div>
+                <div class="content">
+                    <h3><i class="fa-solid fa-square-root-variable"></i> Engineering Mathematics-I (BAS103)</h3>
+                    <p><strong>High Weightage:</strong> Differential Calculus (25%), Matrices, Integrals</p>
+                    <span class="exam-time">Afternoon: 2:00-5:00 PM</span>
+                </div>
+            </div>
+            <div class="timeline-item glass-card">
+                <div class="date-badge programming">Jan 1</div>
+                <div class="content">
+                    <h3><i class="fa-solid fa-code"></i> Programming for Problem Solving (BCS101)</h3>
+                    <p><strong>Focus:</strong> Arrays, Functions, Pointers, Loops, String Handling</p>
+                    <span class="exam-time">Afternoon: 2:00-5:00 PM</span>
+                </div>
+            </div>
+            <div class="timeline-item glass-card">
+                <div class="date-badge evs">Jan 3</div>
+                <div class="content">
+                    <h3><i class="fa-solid fa-leaf"></i> Environment & Ecology (BAS104)</h3>
+                    <p><strong>Easy Scoring:</strong> Pollution, Biodiversity, Environmental Laws</p>
+                    <span class="exam-time">Afternoon: 2:00-5:00 PM</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Practicals (Supporting Section) -->
+        <div class="schedule-phase glass-card" style="margin-top: 3rem;">
+            <h3><i class="fa-solid fa-flask"></i> Practicals: Dec 16-20, 2025</h3>
+            <p><strong>Labs:</strong> Physics (KAS151P), Electrical (KEE151P), Programming (KCS151P), Graphics (KCE151P)
+            </p>
+            <p><strong>Timing:</strong> 9:00 AM | <strong>Duration:</strong> 3-4 hours | <strong>Focus:</strong> Records
+                + Viva</p>
+        </div>
+    </section>
+
+    <!-- 30-DAY OVERVIEW -->
+    <section id="all-days" class="section-padding bg-dark">
+        <h2 class="section-title">Complete Exam <span class="highlight">Roadmap</span></h2>
+        <p class="section-desc">Track your progress across the entire preparation schedule</p>
+
+        <div id="all-days-overview" class="all-days-grid">
+            <!-- Dynamically populated by JavaScript -->
+        </div>
+    </section>
+
+    <!-- QUANTUM SERIES -->
+    <section id="quantum" class="section-padding">
+        <h2 class="section-title"><span class="highlight">Quantum Series</span> PDFs</h2>
+        <p class="section-desc">Official AKTU Question Banks - Your Most Important Resource!</p>
+
+        <div class="resource-grid">
+            <div class="resource-card glass-card">
+                <i class="fa-solid fa-atom icon physics"></i>
+                <h3>Engineering Physics</h3>
+                <p class="code">BAS101</p>
+                <p>Complete Q&A + Solved Papers 2018-2023</p>
+                <a href="https://drive.google.com/file/d/1QkoeQOJkpGeq08hbz50qVfNM50GX9Lhs/view?usp=drive_link"
+                    target="_blank" class="btn-glow">
+                    <i class="fa-solid fa-download"></i> Download
+                </a>
+            </div>
+
+            <div class="resource-card glass-card">
+                <i class="fa-solid fa-square-root-variable icon maths"></i>
+                <h3>Engineering Maths-I</h3>
+                <p class="code">BAS103</p>
+                <p>Unit-wise Q&A, Formula-heavy</p>
+                <a href="https://drive.google.com/file/d/1iYKL22qJAWTaYI9wMGWkAlkX77hHpKal/view?usp=drive_link"
+                    target="_blank" class="btn-glow">
+                    <i class="fa-solid fa-download"></i> Download
+                </a>
+            </div>
+
+            <div class="resource-card glass-card">
+                <i class="fa-solid fa-bolt icon electrical"></i>
+                <h3>Basic Electrical</h3>
+                <p class="code">BEE101</p>
+                <p>Circuits, Theorems, Machines</p>
+                <a href="https://drive.google.com/file/d/1_Vittwthkm0yzZjmW_7vvv8LaYcU92Zk/view?usp=drive_link"
+                    target="_blank" class="btn-glow">
+                    <i class="fa-solid fa-download"></i> Download
+                </a>
+            </div>
+
+            <div class="resource-card glass-card">
+                <i class="fa-solid fa-code icon programming"></i>
+                <h3>Programming (PPS)</h3>
+                <p class="code">BCS101</p>
+                <p>C Programs + Algorithms</p>
+                <a href="https://drive.google.com/file/d/1KYHKG2MJi9BrUz2d-n1rZ4jDU0h3RTny/view?usp=drive_link"
+                    target="_blank" class="btn-glow">
+                    <i class="fa-solid fa-download"></i> Download
+                </a>
+            </div>
+
+            <div class="resource-card glass-card">
+                <i class="fa-solid fa-leaf icon evs"></i>
+                <h3>Environment & Ecology</h3>
+                <p class="code">BAS104</p>
+                <p>Definitions + Short Answers</p>
+                <a href="https://drive.google.com/file/d/1K9V8LyqP6slajPc4InjnHf83GKuGWHnb/view?usp=drive_link"
+                    target="_blank" class="btn-glow">
+                    <i class="fa-solid fa-download"></i> Download
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- PYQS -->
+    <section id="pyqs" class="section-padding bg-dark">
+        <h2 class="section-title">Previous Year Questions <span class="highlight">(2020-2025)</span></h2>
+        <p class="section-desc">Solve at least 5 years for each subject!</p>
+
+        <div class="pyq-subjects">
+            <div class="pyq-subject glass-card">
+                <h3><i class="fa-solid fa-atom"></i> Physics (BAS101)</h3>
+                <div class="pyq-links">
+                    <a href="https://www.aktuonline.com/papers/btech-1-sem-engineering-physics-bas101-mar-2025.pdf"
+                        target="_blank" class="pyq-link"><span class="year">2025</span> March</a>
+                    <a href="https://www.aktuonline.com/papers/btech-1-sem-engineering-physics-bas101-mar-2024.pdf"
+                        target="_blank" class="pyq-link"><span class="year">2024</span> March</a>
+                    <a href="https://www.aktuonline.com/papers/btech-1-sem-engineering-physics-bas101-2023.pdf"
+                        target="_blank" class="pyq-link"><span class="year">2023</span> Paper</a>
+                    <a href="https://www.aktuonline.com/papers/btech-1-sem-engineering-physics-kas101t-2022.pdf"
+                        target="_blank" class="pyq-link"><span class="year">2022</span> Paper</a>
+                    <a href="https://www.aktuonline.com/papers/btech-1-sem-engineering-physics-kas101t-2021.pdf"
+                        target="_blank" class="pyq-link"><span class="year">2021</span> Paper</a>
+                    <a href="https://www.aktuonline.com/papers/btech-1-sem-physics-kas101-2020.pdf" target="_blank"
+                        class="pyq-link"><span class="year">2020</span> Paper</a>
+                </div>
+            </div>
+
+            <div class="pyq-subject glass-card">
+                <h3><i class="fa-solid fa-square-root-variable"></i> Maths (BAS103)</h3>
+                <div class="pyq-links">
+                    <a href="https://www.aktuonline.com/papers/btech-1-sem-engineering-mathematics-1-bas103-mar-2025.pdf"
+                        target="_blank" class="pyq-link"><span class="year">2025</span> March</a>
+                    <a href="https://www.aktuonline.com/papers/btech-1-sem-engineering-mathematics-1-bas103-mar-2024.pdf"
+                        target="_blank" class="pyq-link"><span class="year">2024</span> March</a>
+                    <a href="https://drive.google.com/drive/folders/13u_MZMs9q5O0DtgbAF50zVrwxIwl-GxO?usp=drive_link"
+                        target="_blank" class="pyq-link"><span class="year">More</span> 2017-2023</a>
+                </div>
+            </div>
+
+            <div class="pyq-subject glass-card">
+                <h3><i class="fa-solid fa-bolt"></i> Electrical (BEE101)</h3>
+                <div class="pyq-links">
+                    <a href="https://www.aktuonline.com/papers/btech-1-sem-fundamentals-of-electrical-engineering-bee101-mar-2025.pdf"
+                        target="_blank" class="pyq-link"><span class="year">2025</span> March</a>
+                    <a href="https://www.aktuonline.com/papers/btech-1-sem-fundamentals-of-electrical-engineering-bee101-mar-2024.pdf"
+                        target="_blank" class="pyq-link"><span class="year">2024</span> March</a>
+                    <a href="https://drive.google.com/drive/folders/1GXb_KbwW3eTko5BlknTcicUSQkFcnuAS?usp=drive_link"
+                        target="_blank" class="pyq-link"><span class="year">Full</span> Archive</a>
+                </div>
+            </div>
+
+            <div class="pyq-subject glass-card">
+                <h3><i class="fa-solid fa-code"></i> Programming (BCS101)</h3>
+                <div class="pyq-links">
+                    <a href="https://drive.google.com/file/d/1ND9s0GsvuAwU9oOFckufOe6HL71czKNw/view?usp=drive_link"
+                        target="_blank" class="pyq-link"><span class="year">2025</span> March</a>
+                    <a href="https://drive.google.com/file/d/1cas8zlDuxw_niyYMIDJ-Z1FuBq7wZAiU/view?usp=drive_link"
+                        target="_blank" class="pyq-link"><span class="year">2024</span> March</a>
+                    <a href="https://drive.google.com/drive/folders/1UM96Qd0ClbjlenWfmENVHbq_VXRMxGR9?usp=drive_link"
+                        target="_blank" class="pyq-link"><span class="year">More</span> 2017-2023</a>
+                </div>
+            </div>
+
+            <div class="pyq-subject glass-card">
+                <h3><i class="fa-solid fa-leaf"></i> EVS (BAS104)</h3>
+                <div class="pyq-links">
+                    <a href="https://drive.google.com/file/d/13OXIB-ApcM734WQC1FaY7vSfMOPTgzwm/view?usp=drive_link"
+                        target="_blank" class="pyq-link"><span class="year">2025</span> March</a>
+                    <a href="https://www.aktuonline.com/papers/btech-1-sem-environment-and-ecology-bas104-aug-2024.pdf"
+                        target="_blank" class="pyq-link"><span class="year">2024</span> August</a>
+                    <a href="https://drive.google.com/drive/folders/1z_Uvjw2AjB2Pnkq94Gsf0k4snpYnTGhD?usp=drive_link"
+                        target="_blank" class="pyq-link"><span class="year">More</span>2017-2023</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ADDITIONAL RESOURCES -->
+    <section id="resources" class="section-padding">
+        <h2 class="section-title">Study <span class="highlight">Resources</span></h2>
+
+        <!-- NEW: 2025 SPECIAL NOTES ACCORDION -->
+        <div class="resource-tabs">
+            <h3 class="tab-title"><i class="fa-solid fa-star"></i> 2025 Exam Special Notes</h3>
+            <div class="notes-accordion">
+                <!-- Physics -->
+                <details class="glass-card">
+                    <summary><i class="fa-solid fa-atom physics"></i> Engineering Physics (BAS101)</summary>
+                    <ul>
+                        <li><strong>Handwritten Full Book:</strong> <a
+                                href="https://ilide.info/docdownloadv2-physics-book-handwritten-pr_6c3b5fa6c75af447ab1a19c5a56f1f8a?data_code=5be24d64b9549e38b05a5a0ab7a3e2f1"
+                                target="_blank">Download PDF</a><br>Complete 5 units (Quantum to Nano); beautiful
+                            handwriting.</li>
+                        <li><strong>Full Notes Unit-Wise:</strong> <a
+                                href="https://drive.google.com/drive/folders/1vhlvuclQXtHXtNyAFSD5IyY_GTxRD7bR"
+                                target="_blank">Download PDF</a><br>150+ pages, 2025 PYQ-integrated.</li>
+                        <li><strong>Quantum Mechanics Mind Map:</strong> <a
+                                href="https://bmsce.ac.in/Content/PHY/Applied_physics_consolidated_notes.pdf"
+                                target="_blank">Download PDF</a><br>Visual flowchart for Unit 1.</li>
+                        <li><strong>Lab Viva + Notes:</strong> <a
+                                href="https://drive.google.com/drive/folders/1yhdV5eKgBH6GpdGW8K7Iv7-0UflYw0tc?usp=drive_link"
+                                target="_blank">Download PDF</a><br>Experiments & Viva Q&A.</li>
+                    </ul>
+                </details>
+
+                <!-- Maths -->
+                <details class="glass-card">
+                    <summary><i class="fa-solid fa-square-root-variable maths"></i> Engineering Maths-I (BAS103)
+                    </summary>
+                    <ul>
+                        <li><strong>Short Notes Bundle:</strong> <a
+                                href="https://drive.google.com/drive/folders/1dQmS0IkSnkbz7mRJJOAprQDx9hRHf61K?usp=drive_link"
+                                target="_blank">Download PDF</a><br>Matrices to Vector Calculus; printable formulas.
+                        </li>
+                        <li><strong>Formula Handbook:</strong> <a
+                                href="https://mrcet.com/downloads/digital_notes/HS/Mathematics-I.pdf"
+                                target="_blank">View
+                                PDF</a><br>Unit-wise mind maps for Calculus.</li>
+
+                        <li><strong>Linear Algebra Visuals:</strong> <a
+                                href="https://drive.google.com/file/d/1Y0cfrNwDfzCq-JbZWQHefsg6z93GdvZH/view?usp=drive_link"
+                                target="_blank">View PDF</a><br>Matrix Overview and Key Concepts in Linear Algebra.</li>
+                    </ul>
+                </details>
+
+                <!-- Electrical -->
+                <details class="glass-card">
+                    <summary><i class="fa-solid fa-bolt electrical"></i> Fundamentals of EE (BEE101)</summary>
+                    <ul>
+                        <li><strong>Notes:</strong> <a
+                                href="https://drive.google.com/file/d/1gw-jpOox4C68yhnJTd0Hk6ZiZdLJbi6g/view?usp=drive_link"
+                                target="_blank">Download PDF</a><br>DC/AC Circuits, Theorems.</li>
+                        <li><strong>Circuit Analysis Mind Map:</strong> <a
+                                href="https://drive.google.com/drive/folders/1ax8W6XhTC--2KS_3iuP9PNY-uQzmurX3?usp=drive_link"
+                                target="_blank">View PDF</a><br>Visual for Star-Delta, Superposition.</li>
+                        <li><strong>Lab Practical File:</strong> <a
+                                href="https://drive.google.com/file/d/1e0FVMw2-XZ8mk-1XXTTPqqJp027iD6K2/view?usp=drive_link"
+                                target="_blank">Download PDF</a><br>Experiments & Viva Prep.</li>
+                    </ul>
+                </details>
+
+                <!-- Programming -->
+                <details class="glass-card">
+                    <summary><i class="fa-solid fa-code programming"></i> Programming for Problem Solving (BCS101)
+                    </summary>
+                    <ul>
+                        <li><strong>Full Notes(All Units):</strong> <a
+                                href="https://drive.google.com/drive/folders/1YItuhFhm1RV2aGo3_MrYWKz9KmwT2s0C?usp=drive_link"
+                                target="_blank">Download PDF</a><br>Units 1-5; code snippets, algorithms.</li>
+                        <li><strong>UPTU Khabar Complete Notes:</strong> <a
+                                href="https://uptukhabar.net/wp-content/uploads/2022/09/pps-notes.pdf"
+                                target="_blank">Download PDF</a><br>Flowcharts & code snippets.</li>
+                        <li><strong>Important Qs:</strong> <a
+                                href="https://drive.google.com/file/d/1xpFR95Guv8wbesI5ZS35jR_pjDf96u4D/view?usp=drive_link"
+                                target="_blank">Download PDF</a><br>Loops, Pointers; 2024-25 focus.</li>
+                        <li><strong>Lecture Notes:</strong> <a
+                                href="https://drive.google.com/file/d/1RBs07UjQK-NufbKi2uZwoCqPysbnrrCF/view?usp=drive_link"
+                                target="_blank">Download PDF</a><br>Arrays/Strings.</li>
+                    </ul>
+                </details>
+
+                <!-- EVS -->
+                <details class="glass-card">
+                    <summary><i class="fa-solid fa-leaf evs"></i> Environment & Ecology (BAS104)</summary>
+                    <ul>
+                        <li><strong>Short Notes (Notes Hub):</strong> <a
+                                href="https://aktunoteshub.in/wp-content/uploads/2024/09/Download-Environment-and-Ecology-AKTU-Notes-compressed.pdf"
+                                target="_blank">Download PDF</a><br>Ecosystems to Protection; MCQs.</li>
+                        <li><strong>Handwritten Notes:</strong> <a
+                                href="https://drive.google.com/drive/folders/1MnvR6JZqqMG5IKyQ15vsLFG_9FR_JFvp?usp=drive_link"
+                                target="_blank">Download PDF</a><br>Human impacts, pollution; quick read.</li>
+                        <li><strong>Question Bank:</strong> <a
+                                href="https://drive.google.com/file/d/1UO1nzLFrSAHLgjB7-ff6MI0hMgzfgHGA/view?usp=drive_link"
+                                target="_blank">Download PDF</a><br>50 Qs with answers; current events.</li>
+                    </ul>
+                </details>
+            </div>
+        </div>
+
+        <div class="resource-tabs">
+            <h3 class="tab-title"><i class="fa-solid fa-book"></i> Notes & Mind Maps</h3>
+            <div class="notes-grid">
+                <div class="note-card glass-card">
+                    <h4><i class="fa-solid fa-atom physics"></i> Physics</h4>
+                    <a href="https://drive.google.com/drive/folders/1vhlvuclQXtHXtNyAFSD5IyY_GTxRD7bR?usp=drive_link"
+                        target="_blank" class="btn-outline">Download</a>
+                </div>
+                <div class="note-card glass-card">
+                    <h4><i class="fa-solid fa-square-root-variable maths"></i> Maths Formula Sheet</h4>
+                    <a href="https://drive.google.com/file/d/1fnF_r1cK3QBPUf_W16I1L-NfYnNyAwhj/view?usp=drive_link"
+                        target="_blank" class="btn-outline">View Online</a>
+                </div>
+                <div class="note-card glass-card">
+                    <h4><i class="fa-solid fa-bolt electrical"></i> EE Notes</h4>
+                    <a href="https://drive.google.com/file/d/1ywJj564_hqacMFtJpba2XSCdzX4PHXLj/view?usp=drive_link"
+                        target="_blank" class="btn-outline">Download</a>
+                </div>
+                <div class="note-card glass-card">
+                    <h4><i class="fa-solid fa-code programming"></i> C Programming Notes</h4>
+                    <a href="https://drive.google.com/drive/folders/1YItuhFhm1RV2aGo3_MrYWKz9KmwT2s0C" target="_blank"
+                        class="btn-outline">Download</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="resource-tabs">
+            <h3 class="tab-title"><i class="fa-solid fa-flask"></i> Lab Manuals</h3>
+            <div class="notes-grid">
+                <div class="note-card glass-card">
+                    <h4>Physics Lab Manual 2025-26</h4>
+                    <a href="https://drive.google.com/file/d/15zEZWEIEnUxw98O6gaeIGF-sSZB9TV0j/view?usp=drive_link"
+                        target="_blank" class="btn-outline">Download</a>
+                </div>
+                <div class="note-card glass-card">
+                    <h4>Electrical Lab Manual</h4>
+                    <a href="https://drive.google.com/file/d/14c6Y8BJlDpBKfuoq6FixOSMomVIcJlg_/view?usp=sharing"
+                        target="_blank" class="btn-outline">Download</a>
+                </div>
+                <div class="note-card glass-card">
+                    <h4>Programming Lab Manual</h4>
+                    <a href="https://drive.google.com/file/d/1DgChFCWVWZdlfUB0kvJmCYtD3y9EA72n/view?usp=sharing"
+                        target="_blank" class="btn-outline">Download</a>
+                </div>
+                <div class="note-card glass-card">
+                    <h4>Physics Lab Viva Questions</h4>
+                    <a href="https://drive.google.com/file/d/1JlZ-bTRHDBA8Y9_wFr3VKZfSOotlHZCm/view?usp=sharing"
+                        target="_blank" class="btn-outline">Download</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="resource-tabs">
+            <h3 class="tab-title"><i class="fa-solid fa-globe"></i> Online Learning</h3>
+            <div class="online-resources">
+                <a href="https://nptel.ac.in/courses/122103011" target="_blank" class="online-link glass-card">
+                    <i class="fa-solid fa-video"></i>
+                    <span>NPTEL - Engineering Physics</span>
+                </a>
+                <a href="https://www.geeksforgeeks.org/c-programming-language" target="_blank"
+                    class="online-link glass-card">
+                    <i class="fa-solid fa-code"></i>
+                    <span>GeeksforGeeks - C Programming</span>
+                </a>
+                <a href="https://www.khanacademy.org/math" target="_blank" class="online-link glass-card">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                    <span>Khan Academy - Mathematics</span>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- NEW: RECOMMENDED BOOKS -->
+    <section id="books" class="section-padding bg-dark">
+        <h2 class="section-title">Recommended <span class="highlight">Books</span></h2>
+        <p class="section-desc">Standard textbooks with direct PDF links</p>
+
+        <div class="books-grid">
+            <!-- Physics -->
+            <div class="book-card glass-card">
+                <span class="liber3-badge">Physics</span>
+                <h4>Engineering Physics (H.K. Malik & A.K. Singh)</h4>
+                <p>Solved examples, Scilab codes; syllabus-aligned.</p>
+                <a href="https://drive.google.com/file/d/15zEZWEIEnUxw98O6gaeIGF-sSZB9TV0j/view?usp=drive_link"
+                    target="_blank" class="btn-outline">Download Search</a>
+            </div>
+            <div class="book-card glass-card">
+                <span class="liber3-badge">Physics</span>
+                <h4>Concepts of Physics (H.C. Verma)</h4>
+                <p>Mechanics/quantum basics; engineering supplement.</p>
+                <a href="https://drive.google.com/file/d/1illO5ZwiIgrPZuNVeSDSH2IZ0AKzl9HQ/view?usp=drive_link"
+                    target="_blank" class="btn-outline">Download PDF</a>
+            </div>
+
+            <!-- Maths -->
+            <div class="book-card glass-card">
+                <span class="liber3-badge">Maths</span>
+                <h4>Higher Engineering Mathematics (B.S. Grewal)</h4>
+                <p>Complete; matrices, calculus, numericals.</p>
+                <a href="https://drive.google.com/file/d/1x-Skt0FR1rtDyWS2MhxPEnO6s8fJ-xaE/view?usp=drive_link"
+                    target="_blank" class="btn-outline">Direct PDF</a>
+            </div>
+            <div class="book-card glass-card">
+                <span class="liber3-badge">Maths</span>
+                <h4>Advanced Engineering Mathematics (Kreyszig)</h4>
+                <p>Vector calculus; mind-map friendly chapters.</p>
+                <a href="https://drive.google.com/file/d/1CTO_XpY57R2Fvs7Lhc3deXWwi0aIpJ0m/view?usp=drive_link"
+                    target="_blank" class="btn-outline">Download PDF</a>
+            </div>
+
+            <!-- Electrical -->
+            <div class="book-card glass-card">
+                <span class="liber3-badge">Electrical</span>
+                <h4>Basic Electrical Engineering (V.K. Mehta)</h4>
+                <p>DC/AC, Transformers; diagrams + problems.</p>
+                <a href="https://www.pce-fet.com/common/library/books/39/173_BasicElectricalEngineeringbyV.K.MehtaandRohitMehta.pdf"
+                    target="_blank" class="btn-outline">Direct PDF</a>
+            </div>
+            <div class="book-card glass-card">
+                <span class="liber3-badge">Electrical</span>
+                <h4>Fundamentals of Electrical Eng (Hughes)</h4>
+                <p>AC circuits/machines; practical examples.</p>
+                <a href="https://drive.google.com/drive/folders/1kRRhh2dKjblc0MKi8hmlo9b-loPAmyMy?usp=sharing"
+                    target="_blank" class="btn-outline">Download PDF</a>
+            </div>
+
+            <!-- Programming -->
+            <div class="book-card glass-card">
+                <span class="liber3-badge">PPS</span>
+                <h4>Let Us C (Yashavant Kanetkar)</h4>
+                <p>Basics to Pointers; code examples.</p>
+                <a href="https://drive.google.com/file/d/1Er4Zu0eTG_9mP8rGu8uLjFCAoaEwVWb_/view?usp=sharing"
+                    target="_blank" class="btn-outline">Direct PDF</a>
+            </div>
+            <div class="book-card glass-card">
+                <span class="liber3-badge">PPS</span>
+                <h4>The C Programming Language</h4>
+                <p>Core syntax/pointers; classic for Units 1-5.</p>
+                <a href="https://drive.google.com/file/d/1yKmhOzXEgvr6RwFFi8i6tKmPYhzklfai/view?usp=drive_link"
+                    target="_blank" class="btn-outline">Download PDF</a>
+            </div>
+
+            <!-- EVS -->
+            <div class="book-card glass-card">
+                <span class="liber3-badge">EVS</span>
+                <h4>Environmental Studies (Erach Bharucha)</h4>
+                <p>Ecosystems, pollution; UGC/AKTU syllabus.</p>
+                <a href="https://drive.google.com/file/d/1QmS_pNMNVl8sQnudvyCtvMRPXS_T9lpX/view?usp=sharing"
+                    target="_blank" class="btn-outline">Download PDF</a>
+            </div>
+        </div>
+    </section>
+
+
+    <footer>
+        <p><i class="fa-solid fa-heart"></i> Made for your success</p>
+        <p class="footer-links">
+            <a href="https://aktu.ac.in" target="_blank">AKTU Official</a> |
+            <a href="https://erp.aktu.ac.in" target="_blank">ERP Portal</a>
+        </p>
+        <p class="motivational">🎯 Every task completed is progress made! Keep going! 💪</p>
+    </footer>
+
+    <!-- Load shared navigation and progress system first -->
+    <script src="shared.js"></script>
+    <!-- Load planner data first, then main script -->
+    <script src="planner-data.js"></script>
+    <script src="script.js"></script>
+    <script src="romantic-features.js"></script>
+    <script>
+        // Initialize universal navigation for homepage
+        initUniversalNav('home');
+    </script>
+
+    <!-- Hidden Edit Mode Button Group (10 clicks to activate) -->
+    <div class="edit-button-group">
+        <button id="saveEdits" class="edit-action-btn btn-save-floating hidden" title="Save Changes">
+            <i class="fa-solid fa-floppy-disk"></i>
+        </button>
+        <button id="cancelEdits" class="edit-action-btn btn-cancel-floating hidden" title="Cancel">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+        <div id="editButton" class="edit-button" title="Secret Edit Mode">
+            <i class="fa-solid fa-pen-to-square"></i>
+        </div>
+    </div>
+
+    <!-- Edit Mode Controls -->
+    <div id="editControls" class="edit-controls hidden">
+        <div class="edit-banner">
+            <i class="fa-solid fa-unlock"></i>
+            <span>EDIT MODE ACTIVE - Click text to edit, add/delete tasks</span>
+        </div>
+    </div>
+
+    <script src="edit-mode.js"></script>
+</body>
+
+</html>
